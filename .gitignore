@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Model binaries & large data
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.dat
+*.jsonl
+*.tar.gz
+models/
+outputs/
+checkpoints/
+
+# Secrets & environment
+.env
+.env.*
+*.pem
+*.key
