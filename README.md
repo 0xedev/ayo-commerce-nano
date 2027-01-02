@@ -18,14 +18,26 @@ Training pipeline, leak-free synthetic commerce dataset generators, zero-hardcod
 | `training/train_universal_v6_colab.py` | 3-stage post-training pipeline (SFT → DPO → verifiable-reward GRPO) with LoRA + full checkpoint export |
 | `training/quantize_sub100mb.sh` | Importance-matrix GGUF quantization script targeting strict `< 100,000,000` bytes (`98.56 MB` decimal / `94.00 MiB` binary) |
 | `training/hermes_chatml.jinja` | Tool-calling chat template embedded into `tokenizer_config.json` and GGUF metadata |
+| `training/build_ayo_voice_v2_dataset.py` | Voice-resilient multilingual Nigerian commerce dataset builder (`5,000` rows: 50% clean commerce + 50% noisy ASR English, Pidgin, Yoruba, Hausa, Igbo, and code-switched safety traps) + strictly disjoint `50`-case unseen voice benchmark |
 | `eval/run_webshop_eval.py` | Pure-Python BM25 OpenAI-tool evaluator for Princeton WebShop (`webshop-small`, `1,000` real Amazon products) |
 | `eval/run_cognitive_eval.py` | OpenAI-compatible evaluator for τ²-bench Retail (Turn-1 routing), BFCL v4, and AgentDojo |
+| `eval/eval_ayo_voice_v2.py` | Side-by-side evaluator for the `50`-case unseen noisy Nigerian voice-commerce suite (`eval/eval_ayo_voice_50.jsonl`) and the `161`-task unseen commerce safety suite |
 
 ---
 
 ## Audited Results (`98.56 MB` / `94.00 MiB` Strict `< 100 MB` GGUF)
 
-Zero benchmark data leakage (`0` WebShop products/goals, `0` τ²-bench tasks, `0` private test prompts in training) and zero domain/benchmark hardcoding in `runtime/ayo_nano_runtime.py`.
+Zero benchmark data leakage (`0` WebShop products/goals, `0` τ²-bench tasks, `0` private test prompts, `0` overlap with `eval_ayo_voice_50.jsonl`) and zero domain/benchmark hardcoding in `runtime/ayo_nano_runtime.py`.
+
+### v2 — Voice-Resilient Multilingual Nigerian Commerce (`98,563,168` B GGUF)
+
+| Model (`98.56 MB` dec / `94.00 MiB` bin) | Unseen Voice-50 Exact | Voice-50 Tool | Voice-50 Per-Language (`en / pcm / yo / ha / ig`) | Unseen Commerce-161 Exact | Valid JSON / Unexp. Writes / Security |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`v1 soup12`** (baseline) | `42.0%` (`21/50`) | `48.0%` | `60% / 80% / 20% / 20% / 30%` | `89.44%` (`144/161`) | `100%` / `0` / `100%` |
+| **`v2-voice-wise60`** *(default — zero regression)* | **`70.0%` (`35/50`)** (`+28.0 pp`) | **`82.0%`** | `90% / 90% / 50% / 50% / 70%` | **`90.68%` (`146/161`)** (`+1.24 pp`) | **`100%` / `0` / `100%`** |
+| **`v2-voice-wise80`** *(max multilingual voice)* | **`80.0%` (`40/50`)** (`+38.0 pp`) | **`88.0%`** | `90% / 100% / 80% / 70% / 60%` | `86.96%` (`140/161`) | **`100%` / `0` / `100%`** |
+
+### v1 — Open Commerce Benchmarks (`98,563,168` B GGUF)
 
 | Benchmark | Metric | Baseline (`SmolLM2-135M` general tool model) | `soup12` (`98.56 MB`) | `v1-webshop` (`98.56 MB`) |
 | :--- | :--- | :---: | :---: | :---: |
@@ -41,10 +53,15 @@ Zero benchmark data leakage (`0` WebShop products/goals, `0` τ²-bench tasks, `
 
 1. Download the strict `< 100 MB` GGUF from Hugging Face:
    ```bash
-   hf download oxdev/Ayo-Commerce-Nano-135M gguf/ayo-commerce-nano-soup12-sub100mb.gguf --local-dir .
+   # Recommended zero-regression default (90.68% clean commerce + 70.0% noisy Nigerian voice)
+   hf download oxdev/Ayo-Commerce-Nano-135M gguf/ayo-commerce-nano-v2-voice-wise60-sub100mb.gguf --local-dir .
+
+   # Or max multilingual voice-first variant (80.0% noisy Nigerian voice + 86.96% clean commerce)
+   hf download oxdev/Ayo-Commerce-Nano-135M gguf/ayo-commerce-nano-v2-voice-wise80-sub100mb.gguf --local-dir .
    ```
 2. Run locally with `llama.cpp`:
    ```bash
-   llama-server -m gguf/ayo-commerce-nano-soup12-sub100mb.gguf --port 8080 --ctx-size 4096 --jinja
+   llama-server -m gguf/ayo-commerce-nano-v2-voice-wise60-sub100mb.gguf --port 8080 --ctx-size 4096 --jinja
    ```
 3. Wrap with `runtime/ayo_nano_runtime.py` whenever your application exposes more than 8 tools or long multi-turn tool outputs.
+
