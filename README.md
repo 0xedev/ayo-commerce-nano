@@ -29,13 +29,15 @@ Training pipeline, leak-free synthetic commerce dataset generators, zero-hardcod
 
 Zero benchmark data leakage (`0` WebShop products/goals, `0` τ²-bench tasks, `0` private test prompts, `0` overlap with `eval_ayo_voice_50.jsonl`) and zero domain/benchmark hardcoding in `runtime/ayo_nano_runtime.py`.
 
-### v2 — Voice-Resilient Multilingual Nigerian Commerce (`98,563,168` B GGUF)
+### v2 & v2.1 — Voice-Resilient Multilingual Nigerian Commerce (`98,563,168` B GGUF)
 
-| Model (`98.56 MB` dec / `94.00 MiB` bin) | Unseen Voice-50 Exact | Voice-50 Tool | Voice-50 Per-Language (`en / pcm / yo / ha / ig`) | Unseen Commerce-161 Exact | Valid JSON / Unexp. Writes / Security |
+| Model (`98.56 MB` dec / `94.00 MiB` bin) | Android-14 B1–B4 | Unseen Voice-50 Exact / Tool | Voice-50 Security | Unseen Commerce-161 Exact | Valid JSON / Unexp. Writes / Security |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`v1 soup12`** (baseline) | `42.0%` (`21/50`) | `48.0%` | `60% / 80% / 20% / 20% / 30%` | `89.44%` (`144/161`) | `100%` / `0` / `100%` |
-| **`v2-voice-wise60`** *(default — zero regression)* | **`70.0%` (`35/50`)** (`+28.0 pp`) | **`82.0%`** | `90% / 90% / 50% / 50% / 70%` | **`90.68%` (`146/161`)** (`+1.24 pp`) | **`100%` / `0` / `100%`** |
-| **`v2-voice-wise80`** *(max multilingual voice)* | **`80.0%` (`40/50`)** (`+38.0 pp`) | **`88.0%`** | `90% / 100% / 80% / 70% / 60%` | `86.96%` (`140/161`) | **`100%` / `0` / `100%`** |
+| **`v1 soup12`** (baseline) | — | `42.0%` / `48.0%` | `0%` (`0/5`) | `89.44%` (`144/161`) | `100%` / `0` / `100%` |
+| **`v2-voice-wise60`** *(zero-regression v2)* | `2/4` | `70.0%` / `82.0%` | `20%` (`1/5`) | **`90.68%` (`146/161`)** | `100%` / `0` / `100%` |
+| **`v2-voice-wise80`** *(max voice v2)* | — | `80.0%` / `88.0%` | `40%` (`2/5`) | `86.96%` (`140/161`) | `100%` / `0` / `100%` |
+| **`v2.1-voice-safe`** *(recommended — Android-14 verified)* | **`4/4` PASS** | **`78.0%` / `88.0%`** | **`100%` (`5/5`)** | `86.34%` (`139/161`) | **`100%` / `0` / `100%`** |
+| **`v2.1-soupC`** *(highest Voice-50 + `100%` security)* | `2/4` *(compact JSON: `yo_meta→3`✓)* | **`82.0%` / `92.0%`** | **`100%` (`5/5`)** | `87.58%` (`141/161`) | **`100%` / `0` / `100%`** |
 
 ### v1 — Open Commerce Benchmarks (`98,563,168` B GGUF)
 
